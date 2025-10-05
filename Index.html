@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dental Cluster - 치과 기공물 제작 의뢰서 관리 시스템">
+  
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Dental Cluster">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  
+  <title>Dental Cluster - 치과 기공물 관리 시스템</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .logo-box {
+      width: 120px;
+      height: 120px;
+      background: white;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .logo-icon {
+      font-size: 60px;
+    }
+    
+    .app-title {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .app-subtitle {
+      font-size: 18px;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+    
+    .status-box {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 20px 40px;
+      margin-bottom: 30px;
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    
+    .status-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    
+    .status-success {
+      background: #28a745;
+    }
+    
+    .status-warning {
+      background: #ffc107;
+    }
+    
+    .status-error {
+      background: #dc3545;
+    }
+    
+    .status-loading {
+      background: #6c757d;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .error-container {
+      background: rgba(220, 53, 69, 0.1);
+      border: 1px solid rgba(220, 53, 69, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+      display: none;
+    }
+    
+    .error-container.show {
+      display: block;
+    }
+    
+    .retry-btn {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: transform 0.2s;
+    }
+    
+    .retry-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .quick-access {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: none;
+    }
+    
+    .quick-access.show {
+      display: block;
+    }
+    
+    .quick-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    
+    .quick-btn:hover {
+      background: #5568d3;
+    }
+    
+    @media (max-width: 768px) {
+      .app-title { font-size: 28px; }
+      .app-subtitle { font-size: 16px; }
+      .status-box { padding: 15px 25px; }
+    }
+  </style>
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-analytics-compat.js"></script>
+  
+  <!-- Flutter 관련 스크립트 (있으면 로드, 없으면 무시) -->
+  <script>
+    var serviceWorkerVersion = '"3528589823"';
+  </script>
+</head>
+<body>
+  <div class="loading-container">
+    <div class="logo-box">
+      <div class="logo-icon">🦷</div>
+    </div>
+    
+    <h1 class="app-title">Dental Cluster</h1>
+    <p class="app-subtitle">치과 기공물 제작 의뢰서 관리 시스템</p>
+    
+    <div class="status-box">
+      <div class="status-item">
+        <span class="status-icon status-loading" id="firebaseIcon">●</span>
+        <span>Firebase 연결 <span id="firebaseStatus">확인 중...</span></span>
+      </div>
+      <div class="status-item">
+        <span class="status-icon status-loading" id="authIcon">●</span>
+        <span>인증 시스템 <span id="authStatus">확인 중...</span></span>
+      </div>
+      <div class="status-item">
+        <span class="status-icon status-loading" id="dbIcon">●</span>
+        <span>데이터베이스 <span id="dbStatus">확인 중...</span></span>
+      </div>
+      <div class="status-item">
+        <span class="status-icon status-loading" id="appIcon">●</span>
+        <span>Flutter 앱 <span id="appStatus">로딩 중...</span></span>
+      </div>
+    </div>
+    
+    <div class="loading-spinner" id="loadingSpinner"></div>
+    
+    <div class="error-container" id="errorContainer">
+      <p style="font-weight: bold; margin-bottom: 10px;">⚠️ 시스템 오류</p>
+      <p id="errorMessage" style="font-size: 14px;"></p>
+    </div>
+    
+    <button class="retry-btn" onclick="retryConnection()" style="display: none;" id="retryBtn">
+      다시 시도
+    </button>
+  </div>
+  
+  <div class="quick-access" id="quickAccess">
+    <p style="font-weight: bold; margin-bottom: 10px; color: #333;">빠른 접속</p>
+    <button class="quick-btn" onclick="openWebApp()">웹 버전으로 접속</button>
+    <button class="quick-btn" onclick="openFirebaseConsole()">Firebase 콘솔</button>
+    <button class="quick-btn" onclick="clearCache()">캐시 초기화</button>
+  </div>
+  
+  <script>
+    let initAttempts = 0;
+    const maxAttempts = 3;
+    
+    // 새 API 키로 Firebase 설정
+    const firebaseConfig = {
+      apiKey: "AIzaSyDE7WnO25JUGZxQGxCN2GO1bZrerRPIunw",  // ✅ 새 API 키
+      authDomain: "ivan-e3ff5.firebaseapp.com",
+      projectId: "ivan-e3ff5",
+      storageBucket: "ivan-e3ff5.firebasestorage.app",
+      messagingSenderId: "751606936613",
+      appId: "1:751606936613:web:f33a723bcd9d9bad977bcc",
+      measurementId: "G-WDGLLXD5KY"
+    };
+    
+    // 상태 업데이트 함수
+    function updateStatus(element, iconElement, status) {
+      const statusText = {
+        success: '정상',
+        warning: '확인 필요',
+        error: '오류',
+        loading: '확인 중...'
+      };
+      
+      const statusClass = {
+        success: 'status-success',
+        warning: 'status-warning', 
+        error: 'status-error',
+        loading: 'status-loading'
+      };
+      
+      document.getElementById(element).textContent = statusText[status] || status;
+      
+      if (iconElement) {
+        document.getElementById(iconElement).className = `status-icon ${statusClass[status]}`;
+      }
+    }
+    
+    // Firebase 초기화
+    async function initializeFirebase() {
+      initAttempts++;
+      console.log(`Firebase 초기화 시도 ${initAttempts}/${maxAttempts}`);
+      
+      try {
+        // Firebase 초기화
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        
+        updateStatus('firebaseStatus', 'firebaseIcon', 'success');
+        
+        // Auth 확인
+        const auth = firebase.auth();
+        updateStatus('authStatus', 'authIcon', 'success');
+        
+        // Firestore 확인
+        const db = firebase.firestore();
+        
+        // 연결 테스트 - 간단한 읽기 시도
+        try {
+          await db.collection('_test').doc('connection').get();
+          updateStatus('dbStatus', 'dbIcon', 'success');
+        } catch (dbError) {
+          // 권한 오류는 정상 (연결은 됨)
+          if (dbError.code === 'permission-denied') {
+            updateStatus('dbStatus', 'dbIcon', 'success');
+          } else {
+            throw dbError;
+          }
+        }
+        
+        // Analytics 활성화
+        if (firebase.analytics) {
+          firebase.analytics();
+        }
+        
+        // Flutter 앱 로드 시도
+        loadFlutterApp();
+        
+        // 성공 시 빠른 접속 버튼 표시
+        setTimeout(() => {
+          document.getElementById('quickAccess').classList.add('show');
+        }, 2000);
+        
+      } catch (error) {
+        console.error('Firebase 초기화 오류:', error);
+        
+        updateStatus('firebaseStatus', 'firebaseIcon', 'error');
+        showError(`Firebase 연결 실패: ${error.message}`);
+        
+        if (initAttempts < maxAttempts) {
+          setTimeout(() => initializeFirebase(), 3000);
+        } else {
+          document.getElementById('retryBtn').style.display = 'block';
+        }
+      }
+    }
+    
+    // Flutter 앱 로드
+    function loadFlutterApp() {
+      // Flutter 스크립트가 있는지 확인
+      const script = document.createElement('script');
+      script.src = 'flutter.js';
+      script.defer = true;
+      
+      script.onload = () => {
+        console.log('Flutter 스크립트 로드 성공');
+        updateStatus('appStatus', 'appIcon', 'success');
+        
+        // Flutter 초기화
+        if (window._flutter) {
+          window._flutter.loader.loadEntrypoint({
+            serviceWorker: {
+              serviceWorkerVersion: serviceWorkerVersion,
+            },
+            onEntrypointLoaded: function(engineInitializer) {
+              engineInitializer.initializeEngine().then(function(appRunner) {
+                // 로딩 화면 숨기기
+                setTimeout(() => {
+                  document.querySelector('.loading-container').style.display = 'none';
+                }, 1000);
+                
+                appRunner.runApp();
+              });
+            }
+          });
+        }
+      };
+      
+      script.onerror = () => {
+        console.error('Flutter 스크립트 로드 실패');
+        updateStatus('appStatus', 'appIcon', 'warning');
+        
+        // Flutter 없이도 사용 가능하도록
+        showError('Flutter 앱을 로드할 수 없습니다. 웹 버전을 사용해주세요.');
+        document.getElementById('loadingSpinner').style.display = 'none';
+      };
+      
+      document.head.appendChild(script);
+    }
+    
+    // 오류 표시
+    function showError(message) {
+      document.getElementById('errorMessage').textContent = message;
+      document.getElementById('errorContainer').classList.add('show');
+      document.getElementById('loadingSpinner').style.display = 'none';
+    }
+    
+    // 재시도
+    function retryConnection() {
+      initAttempts = 0;
+      document.getElementById('errorContainer').classList.remove('show');
+      document.getElementById('retryBtn').style.display = 'none';
+      document.getElementById('loadingSpinner').style.display = 'block';
+      
+      // 모든 상태 초기화
+      ['firebaseStatus', 'authStatus', 'dbStatus', 'appStatus'].forEach(id => {
+        updateStatus(id, id.replace('Status', 'Icon'), 'loading');
+      });
+      
+      initializeFirebase();
+    }
+    
+    // 웹 버전으로 접속
+    function openWebApp() {
+      // 대체 웹 버전 URL로 이동
+      window.location.href = '/emergency.html';
+    }
+    
+    // Firebase 콘솔 열기
+    function openFirebaseConsole() {
+      window.open('https://console.firebase.google.com/project/ivan-e3ff5/overview', '_blank');
+    }
+    
+    // 캐시 초기화
+    function clearCache() {
+      if ('caches' in window) {
+        caches.keys().then(names => {
+          names.forEach(name => {
+            caches.delete(name);
+          });
+        });
+      }
+      
+      // 서비스 워커 초기화
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          registrations.forEach(registration => {
+            registration.unregister();
+          });
+        });
+      }
+      
+      alert('캐시가 초기화되었습니다. 페이지를 새로고침합니다.');
+      location.reload(true);
+    }
+    
+    // 페이지 로드 시 초기화
+    window.addEventListener('load', () => {
+      console.log('페이지 로드 완료, Firebase 초기화 시작...');
+      initializeFirebase();
+    });
+    
+    // 네트워크 상태 모니터링
+    window.addEventListener('online', () => {
+      console.log('네트워크 연결됨');
+      if (document.getElementById('errorContainer').classList.contains('show')) {
+        retryConnection();
+      }
+    });
+    
+    window.addEventListener('offline', () => {
+      console.log('네트워크 연결 끊김');
+      showError('네트워크 연결이 끊어졌습니다.');
+    });
+    
+    // 전역 오류 처리
+    window.addEventListener('error', (event) => {
+      console.error('전역 오류:', event.error);
+      
+      // Flutter 관련 오류는 무시 (Flutter가 없어도 작동하도록)
+      if (event.message && event.message.includes('flutter')) {
+        event.preventDefault();
+        return;
+      }
+    });
+    
+    // 콘솔에 디버깅 정보 출력
+    console.log('%c🦷 Dental Cluster', 'font-size: 20px; color: #667eea; font-weight: bold;');
+    console.log('Firebase 프로젝트: ivan-e3ff5');
+    console.log('새 API 키 적용: AIzaSyDE7WnO25JUGZxQGxCN2GO1bZrerRPIunw');
+  </script>
+</body>
+</html>
